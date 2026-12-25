@@ -26,7 +26,8 @@ export async function login(_: LoginState, formData: FormData): Promise<LoginSta
     const { data: profile, error: profileError } = await profileReader.from("profiles").select("id").eq("id", data.user.id).maybeSingle();
     if (profileError) {
       await supabase.auth.signOut();
-      return { error: "Login berhasil, tetapi profil tidak bisa dibaca. Periksa policy SELECT profil dan SUPABASE_SECRET_KEY di Vercel." };
+      const detail = profileError.code ? `${profileError.code}: ${profileError.message}` : profileError.message;
+      return { error: `Supabase gagal membaca profil (${detail}). Periksa policy SELECT profil dan SUPABASE_SECRET_KEY di Vercel.` };
     }
     if (!profile) {
       await supabase.auth.signOut();
@@ -44,9 +45,14 @@ export async function login(_: LoginState, formData: FormData): Promise<LoginSta
   const { data: signedIn, error } = await supabase.auth.signInWithPassword({ email: user.email, password });
   if (error) return { error: "Email atau kata sandi tidak cocok." };
   const { data: signedInProfile, error: profileError } = await admin.from("profiles").select("id").eq("id", signedIn.user.id).maybeSingle();
-  if (profileError || !signedInProfile) {
+  if (profileError) {
     await supabase.auth.signOut();
-    return { error: "Login berhasil, tetapi profil belum ditemukan. Jalankan SQL profil pengurus di Supabase." };
+    const detail = profileError.code ? `${profileError.code}: ${profileError.message}` : profileError.message;
+    return { error: `Supabase gagal membaca profil (${detail}). Periksa SUPABASE_SECRET_KEY di Vercel.` };
+  }
+  if (!signedInProfile) {
+    await supabase.auth.signOut();
+    return { error: "Login berhasil, tetapi profil akun belum ada di public.profiles." };
   }
   redirect("/dashboard");
 }
