@@ -28,7 +28,7 @@ Untuk memakai data dan fitur pengurus, salin `.env.example` menjadi `.env.local`
    ```
 
    Tetapkan departemen untuk ketua departemen dan anggota. Setelah itu, pengurus masuk menggunakan username dan kata sandi.
-5. (Opsional) Jalankan `supabase/seed_departments.sql` untuk menambahkan PSDM dan Pengabdian Masyarakat. Konten demo lainnya hanya tersedia pada preview lokal dan tidak otomatis dimasukkan ke database.
+5. (Opsional) Jalankan `supabase/seed_preview_content.sql` untuk mengisi berita, program kerja, visi/misi, serta departemen contoh. Semua berita dan program ditandai `[CONTOH]`; ganti dengan konten resmi sebelum dipakai sebagai informasi organisasi. File ini idempotent dan tidak menggandakan data saat dijalankan ulang.
 6. Setelah `.env.local` diubah, restart server Next.js. `SUPABASE_SECRET_KEY` diperlukan untuk login pengurus dan aksi admin. Variabel lama `SUPABASE_SERVICE_ROLE_KEY` juga masih didukung.
 
 Tabel aspirasi tidak memberi akses baca atau tulis langsung ke anon/authenticated client. Server action memakai secret key untuk mengirim dan melacak kode lacak. Form memakai honeypot dan validasi server; siapkan Cloudflare Turnstile dengan dua variabel Turnstile sebelum situs dibuka luas.
