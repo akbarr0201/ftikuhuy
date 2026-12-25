@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Instagram, Mail } from "lucide-react";
 import { MobileMenu } from "@/components/mobile-menu";
@@ -26,7 +27,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <a className="skip-link" href="#main">Lewati ke konten</a>
     <header className="site-header">
       <Link className="brand" href="/#beranda" aria-label="BEM FTIK, beranda">
-        <span className="brand-mark" aria-hidden="true">B<span>!</span></span>
+        <Image className="brand-logo" src="/logo.png" alt="Logo KBM Unindra" width={40} height={44} priority />
         <span className="brand-name">BEM <b>FTIK</b><small>FAKULTAS TEKNIK &amp; ILMU KOMPUTER</small></span>
       </Link>
       <MobileMenu links={links} accountHref={accountHref} accountLabel={accountLabel} />
@@ -37,7 +38,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     </header>
     <main id="main">{children}</main>
     <footer className="site-footer">
-      <Link className="brand footer-brand" href="/#beranda"><span className="brand-mark">B<span>!</span></span><span className="brand-name">BEM <b>FTIK</b><small>FAKULTAS TEKNIK &amp; ILMU KOMPUTER</small></span></Link>
+      <Link className="brand footer-brand" href="/#beranda"><Image className="brand-logo" src="/logo.png" alt="Logo KBM Unindra" width={40} height={44} /><span className="brand-name">BEM <b>FTIK</b><small>FAKULTAS TEKNIK &amp; ILMU KOMPUTER</small></span></Link>
       <span className="footer-copy">© {new Date().getFullYear()} BEM FTIK · PERIODE BERJALAN</span>
       <nav className="footer-nav" aria-label="Navigasi footer"><Link href="/#beranda">Beranda</Link><Link href="/#tentang">Profil</Link><Link href="/#kabar">Berita</Link><Link href="/aspirasi">Aspirasi</Link></nav>
       <div className="socials" aria-label="Media sosial BEM FTIK"><span aria-label="Instagram"><Instagram size={13} /></span><span aria-label="Email"><Mail size={13} /></span></div>
