@@ -159,3 +159,10 @@ insert into public.site_settings(key, value) values
   ('mission', ''),
   ('term_label', 'Periode berjalan')
 on conflict (key) do nothing;
+
+-- Explicit table privileges for the app roles. RLS policies still control
+-- which rows anon/authenticated can read; service_role is server-only.
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.departments, public.news, public.programs, public.program_tasks, public.site_settings to anon, authenticated;
+grant select on public.profiles to authenticated;
+grant all privileges on public.departments, public.profiles, public.news, public.programs, public.program_tasks, public.aspirations, public.site_settings to service_role;
