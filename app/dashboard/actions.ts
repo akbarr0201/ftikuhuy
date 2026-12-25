@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireMember } from "@/lib/auth";
 import { logout } from "@/app/login/actions";
@@ -140,15 +141,18 @@ export async function deleteNews(formData: FormData) {
 export async function createDepartment(formData: FormData) {
   await requireMember(["admin"]);
   const supabase = createAdminClient();
-  if (!supabase) return;
+  if (!supabase) redirect("/dashboard/profil?department=not-configured");
   const name = String(formData.get("name") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
-  if (!name) return;
-  const { count } = await supabase.from("departments").select("id", { count: "exact", head: true });
-  await supabase.from("departments").insert({ name, description, order_index: (count ?? 0) + 1 });
+  if (!name) redirect("/dashboard/profil?department=invalid");
+  const { count, error: countError } = await supabase.from("departments").select("id", { count: "exact", head: true });
+  if (countError) redirect(`/dashboard/profil?department=error&code=${encodeURIComponent(countError.code || "unknown")}`);
+  const { error } = await supabase.from("departments").insert({ name, description, order_index: (count ?? 0) + 1 });
+  if (error) redirect(`/dashboard/profil?department=error&code=${encodeURIComponent(error.code || "unknown")}`);
   revalidatePath("/");
   revalidatePath("/dashboard/profil");
   revalidatePath("/dashboard/anggota");
+  redirect("/dashboard/profil?department=created");
 }
 
 export async function createAccount(formData: FormData) {
