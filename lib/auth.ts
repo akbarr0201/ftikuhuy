@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { getDemoCookieName, isValidDemoSession } from "@/lib/demo-auth";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export type Role = "member" | "department_head" | "admin";
@@ -14,7 +15,8 @@ export async function requireMember(roles?: Role[]) {
   }
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { data: profile, error } = await supabase.from("profiles").select("full_name,role,department_id").eq("id", user.id).maybeSingle();
+  const profileReader = createAdminClient() ?? supabase;
+  const { data: profile, error } = await profileReader.from("profiles").select("full_name,role,department_id").eq("id", user.id).maybeSingle();
   if (error || !profile) redirect("/login?profile=missing");
   if (roles && !roles.includes(profile.role as Role)) redirect("/dashboard?forbidden=1");
   return { supabase, user, profile };
