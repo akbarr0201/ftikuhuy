@@ -14,7 +14,8 @@ export async function requireMember(roles?: Role[]) {
   }
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { data: profile } = await supabase.from("profiles").select("full_name,role,department_id").eq("id", user.id).single();
-  if (!profile || (roles && !roles.includes(profile.role as Role))) redirect("/dashboard?forbidden=1");
+  const { data: profile, error } = await supabase.from("profiles").select("full_name,role,department_id").eq("id", user.id).maybeSingle();
+  if (error || !profile) redirect("/login?profile=missing");
+  if (roles && !roles.includes(profile.role as Role)) redirect("/dashboard?forbidden=1");
   return { supabase, user, profile };
 }

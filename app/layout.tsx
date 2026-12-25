@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Instagram, Mail } from "lucide-react";
 import { MobileMenu } from "@/components/mobile-menu";
+import { createClient } from "@/lib/supabase/server";
 import "../styles.css";
 import "./site.css";
 import "./theme.css";
@@ -16,7 +17,11 @@ const links = [
   ["Berita", "/#kabar"], ["Struktur", "/#struktur"], ["Kontak", "/#kontak"],
 ];
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const supabase = await createClient();
+  const { data: { user } } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
+  const accountHref = user ? "/dashboard" : "/login";
+  const accountLabel = user ? "Dashboard Pengurus" : "Login Pengurus";
   return <html lang="id" data-scroll-behavior="smooth"><body>
     <a className="skip-link" href="#main">Lewati ke konten</a>
     <header className="site-header">
@@ -24,10 +29,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <span className="brand-mark" aria-hidden="true">B<span>!</span></span>
         <span className="brand-name">BEM <b>FTIK</b><small>FAKULTAS TEKNIK &amp; ILMU KOMPUTER</small></span>
       </Link>
-      <MobileMenu links={links} />
+      <MobileMenu links={links} accountHref={accountHref} accountLabel={accountLabel} />
       <nav className="navigation desktop-navigation" aria-label="Navigasi utama">
         {links.map(([label, href], index) => <Link className={`nav-link${index === 0 ? " active" : ""}`} href={href} key={label}>{label}</Link>)}
-        <Link className="contact-link" href="/login">Login Pengurus <ArrowUpRight size={13} /></Link>
+        <Link className="contact-link" href={accountHref}>{accountLabel} <ArrowUpRight size={13} /></Link>
       </nav>
     </header>
     <main id="main">{children}</main>

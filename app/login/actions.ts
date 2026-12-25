@@ -20,8 +20,13 @@ export async function login(_: LoginState, formData: FormData): Promise<LoginSta
   if (!supabase) return { error: "Login belum dikonfigurasi. Tambahkan koneksi Supabase di environment aplikasi." };
   const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(username);
   if (isEmail) {
-    const { error } = await supabase.auth.signInWithPassword({ email: username, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email: username, password });
     if (error) return { error: "Email atau kata sandi tidak cocok." };
+    const { data: profile, error: profileError } = await supabase.from("profiles").select("id").eq("id", data.user.id).maybeSingle();
+    if (profileError || !profile) {
+      await supabase.auth.signOut();
+      return { error: "Login berhasil, tetapi profil belum ditemukan. Jalankan SQL profil admin di Supabase untuk email akun ini." };
+    }
     redirect("/dashboard");
   }
   const admin = createAdminClient();
@@ -31,8 +36,13 @@ export async function login(_: LoginState, formData: FormData): Promise<LoginSta
   if (!profile) return { error: "Username atau kata sandi tidak cocok." };
   const { data: { user } } = await admin.auth.admin.getUserById(profile.id);
   if (!user?.email) return { error: "Username atau kata sandi tidak cocok." };
-  const { error } = await supabase.auth.signInWithPassword({ email: user.email, password });
+  const { data: signedIn, error } = await supabase.auth.signInWithPassword({ email: user.email, password });
   if (error) return { error: "Email atau kata sandi tidak cocok." };
+  const { data: signedInProfile, error: profileError } = await supabase.from("profiles").select("id").eq("id", signedIn.user.id).maybeSingle();
+  if (profileError || !signedInProfile) {
+    await supabase.auth.signOut();
+    return { error: "Login berhasil, tetapi profil belum ditemukan. Jalankan SQL profil pengurus di Supabase." };
+  }
   redirect("/dashboard");
 }
 
