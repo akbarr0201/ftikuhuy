@@ -10,15 +10,22 @@ export type LoginState = { error?: string };
 export async function login(_: LoginState, formData: FormData): Promise<LoginState> {
   const username = String(formData.get("username") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
-  const admin = createAdminClient();
   const supabase = await createClient();
-  if ((!supabase || !admin) && checkDemoCredentials(username, password)) {
+  if (!supabase && checkDemoCredentials(username, password)) {
     const cookieStore = await cookies();
     const session = createDemoSession(username);
     cookieStore.set(getDemoCookieName(), session.value, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: session.maxAge });
     redirect("/dashboard");
   }
-  if (!supabase || !admin) return { error: "Login belum dikonfigurasi. Tambahkan koneksi Supabase di .env.local." };
+  if (!supabase) return { error: "Login belum dikonfigurasi. Tambahkan koneksi Supabase di environment aplikasi." };
+  const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(username);
+  if (isEmail) {
+    const { error } = await supabase.auth.signInWithPassword({ email: username, password });
+    if (error) return { error: "Email atau kata sandi tidak cocok." };
+    redirect("/dashboard");
+  }
+  const admin = createAdminClient();
+  if (!admin) return { error: "Login dengan username belum dikonfigurasi. Tambahkan SUPABASE_SECRET_KEY di environment aplikasi." };
   if (!/^[a-z0-9._-]{3,32}$/.test(username)) return { error: "Username atau kata sandi tidak cocok." };
   const { data: profile } = await admin.from("profiles").select("id").eq("username", username).maybeSingle();
   if (!profile) return { error: "Username atau kata sandi tidak cocok." };
